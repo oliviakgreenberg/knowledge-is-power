@@ -12,7 +12,7 @@
   }
 
   // Fit big type so no word ever runs off the screen, whatever the font's width
-  var fitSel='.kip,.ph,.ehero h1,.statement h2,.h-big,.step-head h2,.spot h2,.ecard h3,.foot .logo,.pull blockquote,.keyfact .yr,.stat .num,.enav .t,.door h3,.person h3,.data .d b';
+  var fitSel='.kip,.ph,.ehero h1,.h-big,.step-head h2,.spot h2,.ecard h3,.pull blockquote,.keyfact .yr,.stat .num,.enav .t,.door h3,.person h3,.data .d b';
   function fitAll(){ $$(fitSel).forEach(function(el){ el.style.fontSize=''; var fs=parseFloat(getComputedStyle(el).fontSize), i=0;
     while(el.scrollWidth>el.clientWidth+1 && i<60 && fs>14){ fs*=0.96; el.style.fontSize=fs+'px'; i++ } }) }
   fitAll(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
@@ -49,22 +49,31 @@
     $$('.rv,[data-count]').forEach(function(el){io.observe(el)});
   } else { $$('.rv').forEach(function(el){el.classList.add('in')}) }
 
-  // Statement: words switch between the 12 era fonts on hover/tap and on their own.
-  // Each word keeps a fixed box, and the new font is scaled to fit inside it, so nothing on the page moves.
+  // Statement: every word starts in a different era font and keeps switching.
+  // Each word's box is locked to its first font's size; later fonts are scaled to fit, so the page never moves.
   var words=$$('.statement .w');
   if(words.length){
-    var fonts=['f01','f02','f03','f04','f05','f06','f07','f08','f09','f10','f11','f12'];
-    function lock(){ words.forEach(function(w){ var wi=w.firstChild; if(w._f){wi.classList.remove(w._f)} wi.style.transform='';
-      w.style.width=''; w.style.height=''; var r=wi.getBoundingClientRect(); w._W=r.width; w.style.width=r.width+'px'; w.style.height=w.getBoundingClientRect().height+'px';
-      if(w._f){wi.classList.add(w._f); fitWord(w)} }) }
-    function fitWord(w){ var wi=w.firstChild; wi.style.transform=''; var nw=wi.getBoundingClientRect().width; var s=nw>0?Math.min(1,w._W/nw):1; wi.style.transform='translate(-50%,-50%) scale('+s+')' }
-    function setFont(w,f){ var wi=w.firstChild; if(w._f)wi.classList.remove(w._f); w._f=f; if(f){wi.classList.add(f); fitWord(w)} else wi.style.transform='' }
-    function next(w){ var i=fonts.indexOf(w._f); setFont(w, i===11?null:fonts[i+1]) }
+    var fonts=['f01','f02','f03','f04','f05','f06','f07','f08','f09','f10','f11','f12'], st=$('.statement');
+    words.forEach(function(w,i){ w._f0=fonts[(i*2)%12]; w._f=w._f0; w.firstChild.classList.add(w._f) });
+    function fitWord(w){ var wi=w.firstChild; wi.style.transform='translate(-50%,-50%)'; var nw=wi.offsetWidth, nh=wi.offsetHeight;
+      var s=Math.min(1, nw?w._W/nw:1, nh?w._H/nh:1); wi.style.transform='translate(-50%,-50%) scale('+s+')' }
+    function lock(){ st.classList.remove('locked');
+      words.forEach(function(w){ var wi=w.firstChild; wi.classList.remove(w._f); wi.classList.add(w._f0); wi.style.transform=''; w.style.width=''; w.style.height='' });
+      var cw=st.querySelector('h2').clientWidth; words.forEach(function(w){ var r=w.firstChild.getBoundingClientRect(); w._W=Math.min(r.width,cw); w._H=r.height });
+      words.forEach(function(w){ w.style.width=w._W+'px'; w.style.height=w._H+'px'; var wi=w.firstChild; wi.classList.remove(w._f0); wi.classList.add(w._f) });
+      st.classList.add('locked'); words.forEach(fitWord) }
+    function setFont(w,f){ var wi=w.firstChild; wi.classList.remove(w._f); w._f=f; wi.classList.add(f); fitWord(w) }
+    function next(w){ setFont(w, fonts[(fonts.indexOf(w._f)+1)%12]) }
     words.forEach(function(w){ w.addEventListener('mouseenter',function(){next(w)}); w.addEventListener('click',function(){next(w)}) });
     lock(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lock);
     var lw2=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw2){lw2=innerWidth; lock()} });
-    if(!reduce) setInterval(function(){ var w=words[Math.floor(Math.random()*words.length)]; setFont(w, fonts[Math.floor(Math.random()*12)]) },1100);
+    if(!reduce) setInterval(function(){ next(words[Math.floor(Math.random()*words.length)]) },900);
   }
+
+  // Stretch type to fill its row exactly (footer logo)
+  function stretch(){ $$('[data-stretch]').forEach(function(el){ var sp=el.firstChild; el.style.fontSize='100px'; var w=sp.getBoundingClientRect().width; if(w) el.style.fontSize=Math.floor(100*el.clientWidth/w*0.995*10)/10+'px' }) }
+  stretch(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(stretch);
+  var lw3=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw3){lw3=innerWidth; stretch()} });
 
   // Who could vote in 1789
   var who=$$('.who button');

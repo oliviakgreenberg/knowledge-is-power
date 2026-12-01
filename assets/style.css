@@ -414,9 +414,6 @@ h1,h2,h3,.h-big,.ph{font-family:var(--body)}
 .hero .intro{max-width:62ch;margin-top:18px;font-size:clamp(17px,1.25vw,20px);opacity:.92}
 .ph{font-weight:800;font-size:clamp(50px,8.6vw,150px);line-height:.92;letter-spacing:-.02em}
 .ph .red{color:var(--red)}
-.statement{text-align:left}
-.statement h2{font-family:var(--serif);font-weight:700;justify-content:flex-start}
-.statement p{margin-left:0}
 .h-big{letter-spacing:-.015em}
 /* era cards: number sits inside bottom-right */
 .ecard{min-height:340px}
@@ -477,7 +474,37 @@ h1,h2,h3,.h-big,.ph{font-family:var(--body)}
 /* statement font switching without layout shift */
 .statement .w{position:relative;display:inline-block;vertical-align:top}
 .statement .wi{display:inline-block;white-space:nowrap;transform-origin:center}
-.statement .wi[class*=" f"]{position:absolute;left:50%;top:50%}
-.statement .w:hover{transform:none}
 .artifact-row{overflow:hidden;padding-inline:var(--pad)}
 @media (max-width:640px){.art.sash{padding:14px 28px;font-size:30px}}
+
+/* ===== v3 ===== */
+.statement.locked .wi{position:absolute;left:50%;top:50%}
+.statement .w{transition:transform .25s var(--ease)}
+.statement .w:hover{transform:scale(1.08) rotate(-2deg)}
+/* era cards: big faded number in the background, sitting on the bottom-right edge */
+.ecard .foot-row{position:relative;z-index:1}
+.ecard .fact{max-width:100%}
+.ecard .eno{position:absolute;right:-.02em;bottom:-.12em;font-size:150px;line-height:1;opacity:.16;pointer-events:none;z-index:0}
+.ecard:hover .eno{transform:none;opacity:.24}
+.ecard > *:not(.eno){position:relative;z-index:1}
+/* footer logo on one line, stretched to full width */
+.foot .logo{white-space:nowrap;line-height:.9;display:block}
+/* brand: optically centered caps */
+.brand{line-height:1;align-items:center}
+.brand .bt{text-box:trim-both cap alphabetic;display:inline-block}
+/* plan inputs line up */
+.plan{align-items:stretch}
+.plan label{justify-content:space-between}
+.f01{font-family:"adobe-caslon-pro",serif;font-weight:700}
+.f02{font-family:"hwt-american-outline",serif;font-weight:400}
+.f03{font-family:"rama-slab-e",serif;font-weight:600}
+.f04{font-family:"zebrawood-std-fill",serif;font-weight:400}
+.f05{font-family:"hwt-artz",sans-serif;font-weight:700}
+.f06{font-family:"poster-gothic-atf",sans-serif;font-weight:700}
+.f07{font-family:"segoe-marker",cursive;font-weight:400}
+.f08{font-family:"protest-strike",sans-serif;font-weight:400}
+.f09{font-family:"protest-revolution",sans-serif;font-weight:400}
+.f10{font-family:"franklin-gothic-atf",sans-serif;font-weight:700}
+.f11{font-family:"protest-guerrilla",sans-serif;font-weight:400}
+.f12{font-family:"permanent-marker",cursive;font-weight:400}
+.foot .logo .st{display:inline-block}
