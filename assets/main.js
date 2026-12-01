@@ -12,11 +12,11 @@
   }
 
   // Fit big type so no word ever runs off the screen, whatever the font's width
-  var fitSel='.kip,.ehero h1,.statement h2,.h-big,.step-head h2,.spot h2,.ecard h3,.foot .big,.pull blockquote,.keyfact .yr,.stat .num,.enav .t,.door h3,.person h3,.spec .s';
+  var fitSel='.kip,.ph,.ehero h1,.statement h2,.h-big,.step-head h2,.spot h2,.ecard h3,.foot .logo,.pull blockquote,.keyfact .yr,.stat .num,.enav .t,.door h3,.person h3,.data .d b';
   function fitAll(){ $$(fitSel).forEach(function(el){ el.style.fontSize=''; var fs=parseFloat(getComputedStyle(el).fontSize), i=0;
     while(el.scrollWidth>el.clientWidth+1 && i<60 && fs>14){ fs*=0.96; el.style.fontSize=fs+'px'; i++ } }) }
   fitAll(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
-  var rt; addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fitAll,150)});
+  var rt, lastW=innerWidth; addEventListener('resize',function(){ if(innerWidth===lastW)return; lastW=innerWidth; clearTimeout(rt); rt=setTimeout(fitAll,200)});
 
   // Mobile menu
   var mb=$('.menu-btn'), nav=$('.nav');
@@ -27,7 +27,6 @@
   function onScroll(){
     var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
     if(prog) prog.style.width=(max>0?(h.scrollTop/max*100):0)+'%';
-    if(big&&!reduce) big.style.transform='translateY('+(h.scrollTop*0.25)+'px)';
     lines.forEach(function(l){
       var r=l.getBoundingClientRect(), vh=innerHeight, p=Math.min(1,Math.max(0,(vh*0.75-r.top)/r.height));
       var ln=l.querySelector('.line'); if(ln) ln.style.height=(p*(r.height-12))+'px';
@@ -39,6 +38,7 @@
   function countUp(el){
     var raw=el.getAttribute('data-count'), n=parseFloat(raw.replace(/,/g,'')), comma=raw.indexOf(',')>-1, t0=null, dur=1400;
     if(reduce||isNaN(n)){el.textContent=raw;return}
+    el.style.minWidth=el.getBoundingClientRect().width+'px'; el.style.textAlign='right';
     function step(t){ if(!t0)t0=t; var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3), v=Math.round(n*e);
       el.textContent=comma?v.toLocaleString('en-US'):String(v); if(p<1)requestAnimationFrame(step)}
     requestAnimationFrame(step);
@@ -49,14 +49,21 @@
     $$('.rv,[data-count]').forEach(function(el){io.observe(el)});
   } else { $$('.rv').forEach(function(el){el.classList.add('in')}) }
 
-  // Statement: words cycle through the 12 era fonts
+  // Statement: words switch between the 12 era fonts on hover/tap and on their own.
+  // Each word keeps a fixed box, and the new font is scaled to fit inside it, so nothing on the page moves.
   var words=$$('.statement .w');
   if(words.length){
     var fonts=['f01','f02','f03','f04','f05','f06','f07','f08','f09','f10','f11','f12'];
-    words.forEach(function(w,i){ w.classList.add(fonts[(i*2)%12]); w._i=(i*2)%12;
-      w.addEventListener('mouseenter',function(){next(w)}); w.addEventListener('click',function(){next(w)}) });
-    function next(w){ w.classList.remove(fonts[w._i]); w._i=(w._i+1)%12; w.classList.add(fonts[w._i]) }
-    if(!reduce) setInterval(function(){ next(words[Math.floor(Math.random()*words.length)]) },900);
+    function lock(){ words.forEach(function(w){ var wi=w.firstChild; if(w._f){wi.classList.remove(w._f)} wi.style.transform='';
+      w.style.width=''; w.style.height=''; var r=wi.getBoundingClientRect(); w._W=r.width; w.style.width=r.width+'px'; w.style.height=w.getBoundingClientRect().height+'px';
+      if(w._f){wi.classList.add(w._f); fitWord(w)} }) }
+    function fitWord(w){ var wi=w.firstChild; wi.style.transform=''; var nw=wi.getBoundingClientRect().width; var s=nw>0?Math.min(1,w._W/nw):1; wi.style.transform='translate(-50%,-50%) scale('+s+')' }
+    function setFont(w,f){ var wi=w.firstChild; if(w._f)wi.classList.remove(w._f); w._f=f; if(f){wi.classList.add(f); fitWord(w)} else wi.style.transform='' }
+    function next(w){ var i=fonts.indexOf(w._f); setFont(w, i===11?null:fonts[i+1]) }
+    words.forEach(function(w){ w.addEventListener('mouseenter',function(){next(w)}); w.addEventListener('click',function(){next(w)}) });
+    lock(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lock);
+    var lw2=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw2){lw2=innerWidth; lock()} });
+    if(!reduce) setInterval(function(){ var w=words[Math.floor(Math.random()*words.length)]; setFont(w, fonts[Math.floor(Math.random()*12)]) },1100);
   }
 
   // Who could vote in 1789
