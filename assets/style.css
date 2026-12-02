@@ -627,3 +627,11 @@ h1,h2,h3,.h-big,.ph{font-family:var(--body)}
 .hero-home .btns{margin-top:clamp(12px,2.5vh,28px)}
 /* phone header: menu button sits flush with the right margin */
 @media (max-width:860px){.top nav{position:absolute;width:0;height:0;overflow:visible}.top .wrap{gap:0}.menu-btn{margin-left:auto}}
+
+/* ===== v6: even spacing line / title / timeline / strip ===== */
+.hero-home{padding-bottom:0}
+.hero-center{justify-content:space-evenly;padding-top:0}
+.kip-anim{text-box:trim-both cap alphabetic;margin:0}
+.hero-home .hline{margin-top:0}
+.hgroup{display:flex;flex-direction:column}
+.hero-home .btns{margin-top:clamp(10px,2vh,24px)}

@@ -71,15 +71,21 @@
   }
 
   // Homepage title: KNOWLEDGE fills the full width of the page
-  // Homepage hero fills the first screen exactly, with the moving red strip framing the bottom.
-  // The title is as wide as the page allows, and shrinks only if the hero content would not fit.
-  function kipFit(){ var el=$('.kip-anim'); if(!el)return; var mq=$('.marquee'), hw=$('.hero-home .wrap');
+  // Homepage hero fills the first screen exactly, with the moving red strip at the bottom edge.
+  // KNOWLEDGE IS POWER is as wide as the page allows, but shrinks if needed so there is always
+  // equal space between the top line, the title, the red timeline and the red strip.
+  function kipFit(){ var el=$('.kip-anim'); if(!el)return;
+    var mq=$('.marquee'), ctr=$('.hero-center'), grp=$('.hgroup');
     if(mq) document.documentElement.style.setProperty('--mqh', mq.offsetHeight+'px');
     var w1=el.querySelector('.wd'); el.style.fontSize='100px'; var w=w1.offsetWidth; if(!w)return;
     var fs=Math.floor(100*el.clientWidth/w*0.99); el.style.fontSize=fs+'px';
-    for(var n=0;n<5;n++){ var over=hw.scrollHeight-hw.clientHeight; if(over<=1)break;
-      fs=Math.max(36,fs-over/(el.offsetHeight/fs)-2); el.style.fontSize=fs+'px' } }
-  kipFit(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kipFit);
+    var gap=Math.max(18,Math.min(56,innerHeight*0.045)), avail=ctr.clientHeight-grp.offsetHeight-gap*3, h=el.offsetHeight;
+    if(h>avail&&h>0){ fs=Math.max(36,Math.floor(fs*avail/h)); el.style.fontSize=fs+'px' } }
+  kipFit();
+  if(document.fonts){ document.fonts.ready.then(kipFit); try{document.fonts.addEventListener('loadingdone',kipFit)}catch(e){}
+    try{document.fonts.load('700 100px adobe-caslon-pro').then(kipFit)}catch(e){} }
+  addEventListener('load',kipFit);
+  if('ResizeObserver' in window && $('.marquee')){ var mqH=0; new ResizeObserver(function(){ var h=$('.marquee').offsetHeight; if(h!==mqH){mqH=h;kipFit()} }).observe($('.marquee')) }
   var lw5=innerWidth, lh5=innerHeight; addEventListener('resize',function(){ if(innerWidth!==lw5||Math.abs(innerHeight-lh5)>150){lw5=innerWidth;lh5=innerHeight; kipFit()} });
 
   // Stretch type to fill its row exactly (footer logo)
