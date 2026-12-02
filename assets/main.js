@@ -75,6 +75,56 @@
   stretch(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(stretch);
   var lw3=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw3){lw3=innerWidth; stretch()} });
 
+  // Era numbers: measure each glyph so every number is the same height and sits the same distance from the corner
+  function fitNums(){ var cv=document.createElement('canvas').getContext('2d');
+    $$('.eno').forEach(function(el){ var cs=getComputedStyle(el), base=100;
+      cv.font=cs.fontStyle+' '+cs.fontWeight+' '+base+'px '+cs.fontFamily;
+      var m=cv.measureText(el.textContent), gh=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent; if(!gh)return;
+      var target=parseFloat(el.getAttribute('data-h')||84), pad=parseFloat(el.getAttribute('data-pad')||16), fs=base*target/gh, k=fs/base;
+      var gw=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*k; if(gw>target*1.7){fs*=target*1.7/gw;k=fs/base}
+      var fA=(m.fontBoundingBoxAscent||m.actualBoundingBoxAscent)*k, fD=(m.fontBoundingBoxDescent||m.actualBoundingBoxDescent)*k;
+      var baseline=(fs-(fA+fD))/2+fA;
+      el.style.fontSize=fs+'px'; el.style.lineHeight=fs+'px';
+      el.style.bottom=(pad-(fs-baseline-m.actualBoundingBoxDescent*k))+'px';
+      el.style.right=(pad-(m.width*k-m.actualBoundingBoxRight*k))+'px';
+      el.classList.add('ok') }) }
+  fitNums(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNums);
+
+  // Eras page: interactive timeline
+  var tl=$('[data-tl]');
+  if(tl){
+    var view=$('.tl-view',tl), tc=$$('.tcard',tl), ts=$$('.tstop',tl), fill=$('.tl-fill',tl), cnt=$('.tl-count',tl), pv=$('.tl-arrow.prev',tl), nx=$('.tl-arrow.next',tl), cur=-1;
+    function go(i,smooth){ i=Math.max(0,Math.min(tc.length-1,i)); var c=tc[i];
+      view.scrollTo({left:c.offsetLeft-(view.clientWidth-c.offsetWidth)/2, behavior:(smooth===false||reduce)?'auto':'smooth'}); setActive(i) }
+    function setActive(i){ if(i===cur)return; cur=i;
+      tc.forEach(function(c,k){c.classList.toggle('on',k===i)});
+      ts.forEach(function(s,k){s.classList.toggle('on',k===i);s.classList.toggle('done',k<i);s.setAttribute('aria-current',k===i?'step':'false')});
+      fill.style.width=(i/(tc.length-1)*100)+'%'; cnt.textContent='Era '+tc[i].id.slice(4)+' of 12';
+      pv.disabled=i===0; nx.disabled=i===tc.length-1;
+      try{history.replaceState(null,'','#'+tc[i].id)}catch(e){} }
+    function nearest(){ var mid=view.scrollLeft+view.clientWidth/2, best=0, bd=1e9;
+      tc.forEach(function(c,k){var d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){bd=d;best=k}}); return best }
+    var raf; view.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){ if(!dragging)setActive(nearest()) })},{passive:true});
+    ts.forEach(function(s,k){s.addEventListener('click',function(){go(k)})});
+    pv.addEventListener('click',function(){go(cur-1)}); nx.addEventListener('click',function(){go(cur+1)});
+    view.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)} else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}
+      else if(e.key==='Enter'&&e.target===view){location.href=tc[cur].querySelector('.tgo').href} });
+    var down=false,dragging=false,moved=false,sx=0,sl=0;
+    view.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0)return; down=true;moved=false;sx=e.clientX;sl=view.scrollLeft });
+    addEventListener('pointermove',function(e){ if(!down)return; var dx=e.clientX-sx;
+      if(!dragging&&Math.abs(dx)>6){dragging=moved=true;view.classList.add('drag')}
+      if(dragging){view.scrollLeft=sl-dx; setActive(nearest())} });
+    addEventListener('pointerup',function(){ if(!down)return; down=false;
+      if(dragging){dragging=false;view.classList.remove('drag');go(nearest())} setTimeout(function(){moved=false},0) });
+    tc.forEach(function(c,k){ c.addEventListener('click',function(e){
+      if(moved){e.preventDefault();e.stopPropagation();return}
+      if(k!==cur){e.preventDefault();go(k)} },true) });
+    var hm=location.hash.match(/era-(\d\d)/), start=hm?Math.min(11,Math.max(0,parseInt(hm[1],10)-1)):0;
+    go(start,false);
+    var lw4=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw4){lw4=innerWidth; var c=tc[cur]; view.scrollLeft=c.offsetLeft-(view.clientWidth-c.offsetWidth)/2} });
+  }
+
   // Who could vote in 1789
   var who=$$('.who button');
   if(who.length){
