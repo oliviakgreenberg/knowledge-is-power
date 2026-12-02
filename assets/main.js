@@ -71,10 +71,16 @@
   }
 
   // Homepage title: KNOWLEDGE fills the full width of the page
+  // Homepage title: as big as possible while the title, the red era line, the buttons
+  // and the moving red strip all fit on the first screen
   function kipFit(){ $$('.kip-anim').forEach(function(el){ var w1=el.querySelector('.wd'); el.style.fontSize='100px';
-    var w=w1.offsetWidth; if(w) el.style.fontSize=Math.floor(100*el.clientWidth/w*0.99*10)/10+'px' }) }
+    var w=w1.offsetWidth; if(!w)return; var fs=Math.floor(100*el.clientWidth/w*0.99);
+    el.style.fontSize=fs+'px';
+    var mq=$('.marquee'); if(!mq)return;
+    for(var n=0;n<4;n++){ var over=mq.getBoundingClientRect().bottom+scrollY-innerHeight; if(over<=1)break;
+      fs=Math.max(40,fs-over/(el.offsetHeight/fs)-1); el.style.fontSize=fs+'px' } }) }
   kipFit(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kipFit);
-  var lw5=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw5){lw5=innerWidth; kipFit()} });
+  var lw5=innerWidth, lh5=innerHeight; addEventListener('resize',function(){ if(innerWidth!==lw5||Math.abs(innerHeight-lh5)>120){lw5=innerWidth;lh5=innerHeight; kipFit()} });
 
   // Stretch type to fill its row exactly (footer logo)
   function stretch(){ $$('[data-stretch]').forEach(function(el){ var sp=el.firstChild; el.style.fontSize='100px'; var w=sp.getBoundingClientRect().width; if(w) el.style.fontSize=Math.floor(100*el.clientWidth/w*0.995*10)/10+'px' }) }
