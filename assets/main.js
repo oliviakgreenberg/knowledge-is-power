@@ -12,7 +12,7 @@
   }
 
   // Fit big type so no word ever runs off the screen, whatever the font's width
-  var fitSel='.kip,.ph,.ehero h1,.h-big,.step-head h2,.spot h2,.ecard h3,.pull blockquote,.keyfact .yr,.stat .num,.enav .t,.door h3,.person h3,.data .d b';
+  var fitSel='.ph,.ehero h1,.h-big,.step-head h2,.spot h2,.ecard h3,.pull blockquote,.keyfact .yr,.stat .num,.enav .t,.door h3,.person h3,.data .d b';
   function fitAll(){ $$(fitSel).forEach(function(el){ el.style.fontSize=''; var fs=parseFloat(getComputedStyle(el).fontSize), i=0;
     while(el.scrollWidth>el.clientWidth+1 && i<60 && fs>14){ fs*=0.96; el.style.fontSize=fs+'px'; i++ } }) }
   fitAll(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
@@ -70,6 +70,12 @@
     if(!reduce) setInterval(function(){ next(words[Math.floor(Math.random()*words.length)]) },900);
   }
 
+  // Homepage title: KNOWLEDGE fills the full width of the page
+  function kipFit(){ $$('.kip-anim').forEach(function(el){ var w1=el.querySelector('.wd'); el.style.fontSize='100px';
+    var w=w1.offsetWidth; if(w) el.style.fontSize=Math.floor(100*el.clientWidth/w*0.99*10)/10+'px' }) }
+  kipFit(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kipFit);
+  var lw5=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw5){lw5=innerWidth; kipFit()} });
+
   // Stretch type to fill its row exactly (footer logo)
   function stretch(){ $$('[data-stretch]').forEach(function(el){ var sp=el.firstChild; el.style.fontSize='100px'; var w=sp.getBoundingClientRect().width; if(w) el.style.fontSize=Math.floor(100*el.clientWidth/w*0.995*10)/10+'px' }) }
   stretch(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(stretch);
@@ -99,9 +105,9 @@
     function setActive(i){ if(i===cur)return; cur=i;
       tc.forEach(function(c,k){c.classList.toggle('on',k===i)});
       ts.forEach(function(s,k){s.classList.toggle('on',k===i);s.classList.toggle('done',k<i);s.setAttribute('aria-current',k===i?'step':'false')});
-      fill.style.width=(i/(tc.length-1)*100)+'%'; cnt.textContent='Era '+tc[i].id.slice(4)+' of 12';
+      fill.style.width=(i/(tc.length-1)*100)+'%'; cnt.textContent='Era '+tc[i].getAttribute('data-n')+' of 12';
       pv.disabled=i===0; nx.disabled=i===tc.length-1;
-      try{history.replaceState(null,'','#'+tc[i].id)}catch(e){} }
+      if(ready){try{history.replaceState(null,'','#era-'+tc[i].getAttribute('data-n'))}catch(e){}} }
     function nearest(){ var mid=view.scrollLeft+view.clientWidth/2, best=0, bd=1e9;
       tc.forEach(function(c,k){var d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid); if(d<bd){bd=d;best=k}}); return best }
     var raf; view.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){ if(!dragging)setActive(nearest()) })},{passive:true});
@@ -121,7 +127,7 @@
       if(moved){e.preventDefault();e.stopPropagation();return}
       if(k!==cur){e.preventDefault();go(k)} },true) });
     var hm=location.hash.match(/era-(\d\d)/), start=hm?Math.min(11,Math.max(0,parseInt(hm[1],10)-1)):0;
-    go(start,false);
+    var ready=false; go(start,false); ready=true;
     var lw4=innerWidth; addEventListener('resize',function(){ if(innerWidth!==lw4){lw4=innerWidth; var c=tc[cur]; view.scrollLeft=c.offsetLeft-(view.clientWidth-c.offsetWidth)/2} });
   }
 

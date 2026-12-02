@@ -600,3 +600,10 @@ h1,h2,h3,.h-big,.ph{font-family:var(--body)}
 .tl-hint{opacity:.6}
 @media (max-width:700px){.tcard .tkey{max-width:72%;flex-direction:column;align-items:flex-start;gap:6px}}
 .tl-hint{text-align:center}
+
+.kip-anim{line-height:.86;letter-spacing:-.005em}
+
+/* final: title appears with no movement */
+.kip-anim .lt{animation:none;transition:none}
+.kip-anim .lt:hover{transform:none;color:inherit}
+.kip-anim .wd.pw .lt:hover{color:inherit}
