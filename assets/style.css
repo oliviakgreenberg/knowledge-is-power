@@ -649,10 +649,6 @@ h1,h2,h3,.h-big,.ph{font-family:var(--body)}
   .hero-home .meta .m1,.hero-home .meta .m2{white-space:nowrap;font-size:clamp(11px,3.45vw,13.5px);letter-spacing:.12em}
   .hero-home .meta .mdot{display:none}
   .hero-home .meta .diamonds{flex:none;margin-bottom:3px}
-  /* title: two lines locked to the same width, as big as the screen allows */
-  .kip-anim{letter-spacing:-.01em}
-  .kip-anim > span{white-space:nowrap}
-  .kip-anim > span + span{margin-top:.04em}
   /* timeline + buttons */
   .hero-home .hline{margin-left:11px;margin-right:11px}
   .hero-home .stop:first-of-type .sy{transform:translateX(calc(50% - 11px))}
