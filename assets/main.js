@@ -77,8 +77,12 @@
   function kipFit(){ var el=$('.kip-anim'); if(!el)return;
     var mq=$('.marquee'), ctr=$('.hero-center'), grp=$('.hgroup');
     if(mq) document.documentElement.style.setProperty('--mqh', mq.offsetHeight+'px');
-    var w1=el.querySelector('.wd'); el.style.fontSize='100px'; var w=w1.offsetWidth; if(!w)return;
+    var w1=el.querySelector('.wd'), l2=el.children[1]; el.style.fontSize='100px'; l2.style.fontSize=''; var w=w1.offsetWidth; if(!w)return;
     var fs=Math.floor(100*el.clientWidth/w*0.99); el.style.fontSize=fs+'px';
+    var phone=innerWidth<=640, r2=1;
+    if(phone){ // lock line 2 ("IS POWER") to the same width as "KNOWLEDGE"
+      var a=document.createRange(); a.selectNodeContents(el.children[0]); var wa=a.getBoundingClientRect().width;
+      a.selectNodeContents(l2); var wb=a.getBoundingClientRect().width; if(wa&&wb){ r2=wa/wb; l2.style.fontSize=(r2*100)+'%' } }
     var gap=Math.max(18,Math.min(56,innerHeight*0.045)), avail=ctr.clientHeight-grp.offsetHeight-gap*3, h=el.offsetHeight;
     if(h>avail&&h>0){ fs=Math.max(36,Math.floor(fs*avail/h)); el.style.fontSize=fs+'px' } }
   kipFit();
@@ -87,6 +91,14 @@
   addEventListener('load',kipFit);
   if('ResizeObserver' in window && $('.marquee')){ var mqH=0; new ResizeObserver(function(){ var h=$('.marquee').offsetHeight; if(h!==mqH){mqH=h;kipFit()} }).observe($('.marquee')) }
   var lw5=innerWidth, lh5=innerHeight; addEventListener('resize',function(){ if(innerWidth!==lw5||Math.abs(innerHeight-lh5)>150){lw5=innerWidth;lh5=innerHeight; kipFit()} });
+
+  // Phone header: logo grows to fill the room left of the Menu button (max 24px)
+  function fitBrand(){ var br=$('.top .brand'), bt=br&&br.querySelector('.bt'), mb2=$('.menu-btn'); if(!bt)return;
+    if(innerWidth>640){ br.style.fontSize=''; return }
+    var room=br.parentNode.clientWidth-parseFloat(getComputedStyle(br.parentNode).paddingLeft)*2-mb2.offsetWidth-14;
+    br.style.fontSize='100px'; var w=bt.getBoundingClientRect().width; if(w) br.style.fontSize=Math.min(24,Math.floor(100*room/w*10)/10)+'px' }
+  fitBrand(); if(document.fonts){document.fonts.ready.then(fitBrand); try{document.fonts.addEventListener('loadingdone',fitBrand)}catch(e){}}
+  addEventListener('resize',fitBrand);
 
   // Stretch type to fill its row exactly (footer logo)
   function stretch(){ $$('[data-stretch]').forEach(function(el){ var sp=el.firstChild; el.style.fontSize='100px'; var w=sp.getBoundingClientRect().width; if(w) el.style.fontSize=Math.floor(100*el.clientWidth/w*0.995*10)/10+'px' }) }

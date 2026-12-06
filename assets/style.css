@@ -635,3 +635,28 @@ h1,h2,h3,.h-big,.ph{font-family:var(--body)}
 .hero-home .hline{margin-top:0}
 .hgroup{display:flex;flex-direction:column}
 .hero-home .btns{margin-top:clamp(10px,2vh,24px)}
+
+/* ===== phone homepage (≤640px only; desktop untouched) ===== */
+@media (max-width:640px){
+  :root{--pad:20px}
+  .top .wrap{height:68px}
+  .brand{letter-spacing:.03em;flex:1 1 auto;min-width:0}
+  .menu-btn{flex:none;margin-left:14px}
+  .menu-btn{padding:9px 18px;font-size:16px}
+  /* meta: two clean lines, no widow, diamonds sit with the date */
+  .hero-home .meta{flex-wrap:nowrap;align-items:flex-end;gap:12px;padding-bottom:16px}
+  .hero-home .meta .mtx{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .hero-home .meta .m1,.hero-home .meta .m2{white-space:nowrap;font-size:clamp(11px,3.45vw,13.5px);letter-spacing:.12em}
+  .hero-home .meta .mdot{display:none}
+  .hero-home .meta .diamonds{flex:none;margin-bottom:3px}
+  /* title: two lines locked to the same width, as big as the screen allows */
+  .kip-anim{letter-spacing:-.01em}
+  .kip-anim > span{white-space:nowrap}
+  .kip-anim > span + span{margin-top:.04em}
+  /* timeline + buttons */
+  .hero-home .hline{margin-left:11px;margin-right:11px}
+  .hero-home .stop:first-of-type .sy{transform:translateX(calc(50% - 11px))}
+  .hero-home .stop:last-of-type .sy{transform:translateX(calc(-50% + 11px))}
+  .hero-home .btns{flex-direction:column;gap:14px;margin-top:6px}
+  .hero-home .btns .btn{width:calc(100% - 5px);justify-content:space-between;padding:18px 20px;font-size:17px}
+}
